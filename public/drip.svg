@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 300" width="1440" height="300">
+  <style>
+    .d{transform-box:fill-box;transform-origin:50% 0;opacity:0;animation:drop 7s cubic-bezier(.5,0,.9,.6) infinite}
+    .d2{animation-delay:2.4s}.d3{animation-delay:4.6s}.d4{animation-delay:1.2s;animation-duration:9s}
+    @keyframes drop{
+      0%{opacity:1;transform:translateY(0) scale(.15,.15)}
+      55%{opacity:1;transform:translateY(0) scale(1,1.15)}
+      64%{opacity:1;transform:translateY(5px) scale(.85,1.45)}
+      80%{opacity:1;transform:translateY(150px) scale(.8,1.15)}
+      81%,100%{opacity:0;transform:translateY(150px) scale(.8,1.15)}
+    }
+    @media (prefers-reduced-motion:reduce){.d{animation:none}}
+  </style>
+  <path fill="#F2AE16" d="M0 0H1440V40 Q1430 46 1420 40
+  C1396 40 1398 105 1380 105 C1362 105 1364 40 1340 40 Q1312 50 1285 40
+  C1267 40 1268.5 70 1255 70 C1241.5 70 1243 40 1225 40 Q1201 50 1176 40
+  C1148.4 40 1150.7 128 1130 128 C1109.3 128 1111.6 40 1084 40 Q1058 50 1032 40
+  C1012.8 40 1014.4 82 1000 82 C985.6 82 987.2 40 968 40 Q940 50 912 40
+  C886.8 40 888.9 112 870 112 C851.1 112 853.2 40 828 40 Q800 50 773 40
+  C756.2 40 757.6 66 745 66 C732.4 66 733.8 40 717 40 Q690 50 663 40
+  C634.2 40 636.6 124 615 124 C593.4 124 595.8 40 567 40 Q543 50 519 40
+  C498.6 40 500.3 86 485 86 C469.7 86 471.4 40 451 40 Q423 50 394 40
+  C367.6 40 369.8 110 350 110 C330.2 110 332.4 40 306 40 Q278 50 250 40
+  C232 40 233.5 72 220 72 C206.5 72 208 40 190 40 Q163 50 136 40
+  C108.4 40 110.7 120 90 120 C69.3 120 71.6 40 44 40 Q22 48 0 40Z"/>
+  <g stroke="#FFE39A" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8">
+    <path d="M1386 56 L1386 84"/><path d="M1137 56 L1137 104"/><path d="M877 56 L877 92"/>
+    <path d="M623 56 L623 102"/><path d="M357 56 L357 90"/><path d="M97 56 L97 98"/>
+  </g>
+  <g fill="#F2AE16">
+    <path class="d d1" d="M1130 122c-6 0-9 5-9 11 0 6 4 9 9 9s9-3 9-9c0-6-3-11-9-11z"/>
+    <path class="d d2" d="M615 118c-6 0-9 5-9 11 0 6 4 9 9 9s9-3 9-9c0-6-3-11-9-11z"/>
+    <path class="d d3" d="M90 114c-6 0-9 5-9 11 0 6 4 9 9 9s9-3 9-9c0-6-3-11-9-11z"/>
+    <path class="d d4" d="M870 106c-5 0-8 4-8 9 0 5 3 8 8 8s8-3 8-8c0-5-3-9-8-9z"/>
+  </g>
+</svg>

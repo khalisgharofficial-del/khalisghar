@@ -1,0 +1,198 @@
+"use client";
+
+import Link from "next/link";
+import { use, useEffect, useState } from "react";
+import { api, rs } from "@/components/admin/api";
+import { categories } from "@/lib/data";
+
+// Product photos already in public/products. A new photo: put the file in that folder and add it here,
+// or paste its full link in the box.
+const PHOTOS = [
+  "/products/honey-front.webp", "/products/honey-500g.webp", "/products/salt-front.webp",
+  "/products/oil-front.webp", "/products/ghee-front.webp", "/products/honey-back.webp",
+  "/products/salt-back.webp", "/products/oil-back.webp", "/products/ghee-back.webp",
+];
+
+const EMPTY = {
+  name: "", short: "", weight: "", category: "pure", price: "", oldPrice: "",
+  badge: "", rating: "", reviews: "", img: "", inStock: true, active: true,
+};
+
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const toForm = (p) => ({ ...EMPTY, ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v ?? ""])) });
+
+function Field({ label, hint, children, full }) {
+  return (
+    <div className={`ad-field${full ? " ad-full" : ""}`}>
+      <span className="ad-label">{label}</span>
+      {children}
+      {hint && <small className="ad-hint">{hint}</small>}
+    </div>
+  );
+}
+
+export default function ProductEdit({ params }) {
+  const { id } = use(params);
+  const isNew = id === "new";
+  const [f, setF] = useState(isNew ? EMPTY : null);
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (isNew) return;
+    api(`/products/${id}`).then((p) => setF(toForm(p))).catch((e) => setError(e.message));
+  }, [id, isNew]);
+
+  const set = (k) => (e) => {
+    const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    setF((s) => ({ ...s, [k]: v }));
+    setMsg("");
+    setError("");
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const body = { ...f };
+      for (const k of ["_id", "__v", "createdAt", "updatedAt", "slug", "look"]) delete body[k];
+      if (isNew) {
+        body.slug = slugify(`${f.short} ${f.weight}`) || `product-${Date.now()}`;
+        const p = await api("/products", { method: "POST", body });
+        window.location.href = `/admin/products/${p._id}`;
+        return;
+      }
+      setF(toForm(await api(`/products/${id}`, { method: "PATCH", body })));
+      setMsg("Saved. Website par nayi details nazar aa rahi hain.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!confirm(`"${f.short}" ko hamesha ke liye delete karein?\n\nSirf chhupana ho to "Show on website" ka tick hata dein.`)) return;
+    try {
+      await api(`/products/${id}`, { method: "DELETE" });
+      window.location.href = "/admin/products";
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  if (!f) return error ? <p className="ad-err">{error}</p> : <div className="ad-card ad-loading">Loading…</div>;
+
+  const off = f.oldPrice && f.price && Number(f.oldPrice) > Number(f.price)
+    ? Math.round((1 - f.price / f.oldPrice) * 100) : 0;
+
+  return (
+    <>
+      <div className="ad-head">
+        <div>
+          <Link href="/admin/products" className="ad-back"><i className="ti ti-arrow-left" /> All products</Link>
+          <h1>{isNew ? "Add a new product" : f.short || "Edit product"}</h1>
+        </div>
+      </div>
+
+      <form className="ad-edit" onSubmit={save}>
+        <div className="ad-edit-main">
+          <section className="ad-card">
+            <h2>Product details</h2>
+            <div className="ad-fgrid">
+              <Field label="Full name" hint="Poora naam, jaise: Khalis Ghar Pure Natural Honey 1 KG" full>
+                <input value={f.name} onChange={set("name")} required />
+              </Field>
+              <Field label="Short name" hint="Shop card par bara likha hota hai, jaise: Pure Honey">
+                <input value={f.short} onChange={set("short")} required />
+              </Field>
+              <Field label="Size / weight" hint="Jaise: 1 KG, 500 g, 1 L">
+                <input value={f.weight} onChange={set("weight")} />
+              </Field>
+              <Field label="Category" hint="Shop ke filter mein is group mein dikhega">
+                <select value={f.category} onChange={set("category")}>
+                  {categories.filter((c) => c.id !== "all").map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                </select>
+              </Field>
+            </div>
+          </section>
+
+          <section className="ad-card">
+            <h2>Price</h2>
+            <div className="ad-fgrid">
+              <Field label="Price (Rs.)" hint="Customer yahi qeemat dega">
+                <input type="number" min="0" value={f.price} onChange={set("price")} required />
+              </Field>
+              <Field label="Old price (Rs.)" hint={off ? `Website par ${off}% discount dikhega` : "Khali chhorein agar discount nahi"}>
+                <input type="number" min="0" value={f.oldPrice} onChange={set("oldPrice")} />
+              </Field>
+            </div>
+          </section>
+
+          <section className="ad-card">
+            <h2>Photo</h2>
+            <p className="ad-muted ad-small">Neeche se tasveer chunein.</p>
+            <div className="ad-photos">
+              {PHOTOS.map((src) => (
+                <button type="button" key={src} className={f.img === src ? "on" : ""} onClick={() => setF((s) => ({ ...s, img: src }))}>
+                  <img src={src} alt="" />
+                  {f.img === src && <i className="ti ti-check" aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+            <Field label="Or paste a photo link" hint="Kisi aur tasveer ka link (https://…)" full>
+              <input value={f.img} onChange={set("img")} placeholder="/products/honey-front.webp" />
+            </Field>
+          </section>
+
+          <section className="ad-card">
+            <h2>Extra (optional)</h2>
+            <div className="ad-fgrid ad-fgrid-3">
+              <Field label="Label on card" hint="Jaise: New, Best seller">
+                <input value={f.badge} onChange={set("badge")} />
+              </Field>
+              <Field label="Stars (0–5)" hint="Card par sitare">
+                <input type="number" min="0" max="5" value={f.rating} onChange={set("rating")} />
+              </Field>
+              <Field label="Number of reviews" hint="Sitaron ke saath likha number">
+                <input type="number" min="0" value={f.reviews} onChange={set("reviews")} />
+              </Field>
+            </div>
+          </section>
+        </div>
+
+        <aside className="ad-edit-side">
+          <section className="ad-card ad-preview-card">
+            <div className="ad-preview-img"><img src={f.img || "/img/jar-sm.png"} alt="" /></div>
+            <b>{f.short || "Product name"} <small>{f.weight}</small></b>
+            <span className="ad-pprice">{f.price ? rs(f.price) : "Rs.–"} {off ? <s>{rs(f.oldPrice)}</s> : null}</span>
+          </section>
+
+          <section className="ad-card">
+            <label className="ad-switch">
+              <input type="checkbox" checked={!!f.inStock} onChange={set("inStock")} />
+              <span /> In stock
+            </label>
+            <small className="ad-hint">Band karein to card par &quot;Sold out&quot; aayega</small>
+            <label className="ad-switch" style={{ marginTop: 14 }}>
+              <input type="checkbox" checked={!!f.active} onChange={set("active")} />
+              <span /> Show on website
+            </label>
+            <small className="ad-hint">Band karein to product website se chhup jayega</small>
+          </section>
+
+          <div className="ad-save">
+            <button className="ad-btn ad-btn-lg" disabled={busy}>
+              <i className="ti ti-device-floppy" /> {busy ? "Saving…" : isNew ? "Create product" : "Save changes"}
+            </button>
+            {msg && <p className="ad-ok"><i className="ti ti-circle-check" /> {msg}</p>}
+            {error && <p className="ad-err">{error}</p>}
+            {!isNew && <button type="button" className="ad-link-danger" onClick={remove}><i className="ti ti-trash" /> Delete product</button>}
+          </div>
+        </aside>
+      </form>
+    </>
+  );
+}

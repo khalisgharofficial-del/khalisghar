@@ -1,0 +1,125 @@
+/* ===== Home: Why us (bento) + Reviews (marquee). Compact, brand green / antique gold / cream. ===== */
+.hm-kicker{display:block;font:700 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#9A7425;margin-bottom:10px}
+.hw h2,.ht h2{font-family:var(--serif);font-weight:600;color:#1F4A2E;font-size:clamp(26px,2.5vw,36px);line-height:1.1;letter-spacing:-.015em}
+.hw h2 em,.ht h2 em{font-style:normal;color:#B08A3A}
+
+/* ---------- why us: bento grid ---------- */
+.hw{background:#FFFCF5;padding:clamp(48px,8vh,72px) 0 28px}
+.hw-in{width:94%;max-width:1600px;margin:auto}
+.hw-head{margin-bottom:26px}
+.hw-bento{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(245px,auto));gap:16px}
+.hw-tile{position:relative;display:flex;flex-direction:column;border-radius:20px;padding:28px;overflow:hidden;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.hw-tile.in:hover,.hw-tile:hover{transform:translateY(-3px);box-shadow:0 18px 34px -24px rgba(35,61,32,.45)}
+.hw-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;margin-bottom:auto}
+.hw-tile h3{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.2;letter-spacing:-.01em;margin:18px 0 6px}
+.hw-tile p{font-size:14px;font-weight:500;line-height:1.5}
+
+.hw-main{grid-column:1 / 3;grid-row:1 / 3;background:#1F4A2E;color:#FBF6EA}
+.hw-main .hw-ic{background:rgba(233,196,106,.16);color:#E9C46A}
+.hw-main h3{font-size:clamp(22px,2.1vw,28px);margin-top:22px;color:#FBF6EA}
+.hw-main p{color:rgba(251,246,234,.78);max-width:340px}
+.hw-packs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.hw-packs span{position:relative;aspect-ratio:1/1.15;border-radius:12px;background:var(--cc);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.hw-packs figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.hw-packs figure:first-child span{background:#2B6040}
+.hw-packs figcaption{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:rgba(251,246,234,.85);text-align:center}
+.hw-packs img{position:absolute;left:14%;top:9%;width:72%;height:82%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.hw-main:hover .hw-packs figure:nth-child(odd) img{transform:translateY(-4px)}
+.hw-main:hover .hw-packs figure:nth-child(even) img{transform:translateY(4px)}
+
+.hw-t1{grid-column:3;grid-row:1;background:#F4ECD8;color:#1F4A2E}
+.hw-t1 .hw-ic{background:#fff;color:#1F4A2E}
+.hw-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.hw-chips li{font:700 11px var(--sans);letter-spacing:.04em;color:#1F4A2E;background:#fff;border:1px solid #E2D6B6;border-radius:999px;padding:5px 10px}
+.hw-t2{grid-column:4;grid-row:1;background:#E9C46A;color:#1F3A22}
+.hw-t2 .hw-ic{background:rgba(255,255,255,.45);color:#1F3A22}
+.hw-t2 p{color:#3A3A1E}
+.hw-t3{grid-column:3 / 5;grid-row:2;background:#fff;border:1px solid #ECE3CC;color:#1F4A2E;flex-direction:row;align-items:center;gap:16px}
+.hw-t3 .hw-txt{flex:1}
+.hw-wa{flex:none;display:inline-flex;align-items:center;gap:8px;background:#1F4A2E;color:#FBF6EA;border-radius:999px;padding:11px 18px;font:700 12px var(--sans);letter-spacing:.04em;transition:background .3s,color .3s}
+.hw-wa i{font-size:18px;color:#E9C46A}
+.hw-wa:hover{background:#E9C46A;color:#1F4A2E}
+.hw-wa:hover i{color:#1F4A2E}
+.hw-t3 .hw-ic{width:56px;height:56px;border-radius:50%;font-size:26px;background:#1F4A2E;color:#E9C46A;margin:0;flex:none}
+.hw-t3 h3{margin:0 0 4px;font-size:21px}
+.hw-t3 p{color:#4A5444}
+
+
+/* small details inside the tiles */
+.hw-nos{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hw-nos li{display:inline-flex;align-items:center;gap:5px;font:700 11.5px var(--sans);color:#FBF6EA;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 11px 5px 8px}
+.hw-nos li i{font-size:13px;color:#F2A38F}
+.hw-note{margin-top:10px;font-size:13px !important;font-weight:600 !important;color:#6B6450 !important}
+.hw-list{list-style:none;display:grid;gap:7px;margin-top:12px}
+.hw-list li{display:flex;align-items:flex-start;gap:8px;font:600 13px/1.4 var(--sans)}
+.hw-list li i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;margin-top:1px}
+.hw-t2 .hw-list li{color:#2A2A12}
+.hw-t2 .hw-list li i{background:#1F3A22;color:#E9C46A}
+.hw-t3 .hw-list{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.hw-t3 .hw-list li{color:#1F4A2E}
+.hw-t3 .hw-list li i{background:#F4ECD8;color:#1F4A2E}
+
+
+/* pay at your door: deep green so it reads clearly next to the light tiles */
+.hw-t3{background:linear-gradient(135deg,#2A5A39 0%,#1A4027 100%);border:0;color:#FBF6EA}
+.hw-t3 h3{color:#FBF6EA}
+.hw-t3 p{color:rgba(251,246,234,.85)}
+.hw-t3 .hw-ic{background:#E9C46A;color:#1A4027}
+.hw-t3 .hw-list li{color:#FBF6EA}
+.hw-t3 .hw-list li i{background:#E9C46A;color:#1A4027}
+.hw-t3 .hw-wa{background:#E9C46A;color:#1A4027}
+.hw-t3 .hw-wa i{color:#1A4027}
+.hw-t3 .hw-wa:hover{background:#FBF6EA;color:#1A4027}
+.hw-main p{max-width:460px;line-height:1.6}
+
+/* ---------- tablet ---------- */
+@media (max-width:960px){
+  .hw-bento{grid-template-columns:repeat(2,1fr);grid-template-rows:none}
+  .hw-tile{min-height:200px}
+  .hw-main{grid-column:1 / 3;grid-row:auto}
+  .hw-t1,.hw-t2{grid-column:auto;grid-row:auto}
+  .hw-t3{grid-column:1 / 3;grid-row:auto}
+}
+
+/* ---------- phone ---------- */
+@media (max-width:560px){
+  .hw-tile{padding:18px}
+  .hw-packs{gap:6px}
+  .hw-t3{flex-direction:column;align-items:flex-start;gap:12px}
+}
+
+@media (max-width:560px){.hw-t3{flex-wrap:wrap}.hw-wa{width:100%;justify-content:center}}
+
+/* ---------- testimonials: white section, one slow row ---------- */
+.ht{background:#fff;padding:32px 0 clamp(48px,8vh,72px);overflow:hidden}
+.ht-head{width:min(1080px,88%);margin:0 auto 28px;text-align:center}
+.ht-head .hm-kicker{margin-bottom:8px}
+.ht-rows{padding:10px 0 20px}
+.ht-track{display:flex;width:max-content}
+.ht-track ul{list-style:none;display:flex;gap:18px;padding-right:18px;flex:none;animation:htMove 60s linear infinite}
+.ht-rows:hover ul{animation-play-state:paused}
+@keyframes htMove{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.ht-card{position:relative;width:330px;flex:none;display:flex;flex-direction:column;gap:16px;padding:22px 22px 20px;border-radius:20px;
+  background:#FBF7EC;border:1px solid #E6DBBE;transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s}
+/* thin line in the product colour along the top edge */
+.ht-card:hover{transform:translateY(-3px);border-color:#C9A24A}
+.ht-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ht-qmark{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1F4A2E;color:#E9C46A;font-size:18px}
+.ht-prod{display:inline-flex;align-items:center;gap:8px;font:800 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#16361F;background:#fff;border:1px solid #E6DBBE;border-radius:999px;padding:4px 12px 4px 4px}
+.ht-prod-img{width:26px;height:26px;border-radius:50%;background:var(--cc);display:grid;place-items:center;overflow:hidden;font-size:14px;color:#1F4A2E}
+.ht-prod-img img{width:72%;height:72%;object-fit:contain}
+.ht-card p{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.45;color:#16361F;flex:1}
+.ht-who{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid #E6DBBE}
+.ht-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#E9C46A;color:#1F4A2E;font:800 13px var(--sans);letter-spacing:.04em}
+.ht-name b{display:block;font:800 15px var(--sans);color:#16361F}
+.ht-name small{display:flex;align-items:center;gap:4px;font:600 13px var(--sans);color:#4A5444}
+.ht-name small i{font-size:13px;color:#B08A3A}
+@media (prefers-reduced-motion:reduce){
+  .ht-track ul{animation:none}
+  .ht-track ul[aria-hidden]{display:none}
+  .ht-rows{overflow-x:auto}
+}
+@media (max-width:560px){
+  .ht-card{width:270px;padding:18px}
+  .ht-card p{font-size:16px}
+}
