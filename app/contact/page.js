@@ -40,7 +40,7 @@ export default function ContactPage() {
             <ContactForm />
           </div>
           <div className="ct-map">
-            <iframe title="Khalis Ghar location" loading="lazy" src={`https://maps.google.com/maps?q=${encodeURIComponent(site.address)}&z=12&output=embed`} />
+            <iframe title="Khalis Ghar location" loading="lazy" src={`https://maps.google.com/maps?q=${encodeURIComponent(site.address)}&z=15&output=embed`} />
           </div>
         </div>
       </section>
