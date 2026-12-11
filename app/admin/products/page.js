@@ -47,7 +47,7 @@ export default function ProductsPage() {
                 {!p.active && <span className="ad-badge s-hidden">Hidden</span>}
               </Link>
               <div className="ad-pbody">
-                <Link href={`/admin/products/${p._id}`} className="ad-pname">{p.short} <small>{p.weight}</small></Link>
+                <Link href={`/admin/products/${p._id}`} className="ad-pname">{p.short} <small>{[p.weight, ...(p.sizes || []).map((x) => x.label)].join(" · ")}</small></Link>
                 <div className="ad-pprice">
                   {rs(p.price)} {p.oldPrice ? <s>{rs(p.oldPrice)}</s> : null}
                 </div>

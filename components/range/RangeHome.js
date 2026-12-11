@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { formatPrice, range } from "@/lib/data";
 import { useProducts } from "../ProductsContext";
+import SizePills from "../SizePills";
+import { sizeOptions } from "@/lib/cart.mjs";
 import { useCart } from "../CartContext";
 import { flyToCart } from "../flyToCart";
 import { packSrc } from "./art";
@@ -56,7 +58,14 @@ const BOUNDS = [0.33, 0.66, 9];
 const anchorA = (vw, vh) => ({ x: 0.5 * vw, y: (vw < 820 ? 0.42 : 0.5) * vh });
 
 export default function RangeHome() {
-  const priceOf = usePriceOf();
+  const products = useProducts();
+  // chosen size per pack (index into its size list); 0 = main size
+  const [sizeSel, setSizeSel] = useState({});
+  const optsOf = (x) => { const p = products.find((q) => q.id === x.product); return p ? sizeOptions(p) : []; };
+  const optOf = (x) => { const o = optsOf(x); return o[sizeSel[x.key] || 0] || o[0]; };
+  const keyOf = (x) => optOf(x)?.key || x.product;
+  const pills = (x) => <SizePills options={optsOf(x)} value={sizeSel[x.key] || 0} onChange={(i) => setSizeSel((s) => ({ ...s, [x.key]: i }))} />;
+  const priceTag = (x) => <span className="rh-price">{formatPrice(optOf(x)?.price ?? 0)}<small>{optsOf(x).length > 1 ? optOf(x).label.toUpperCase() : x.weight}</small></span>;
   const { add } = useCart();
   const [active, setActive] = useState(0);
   const [gl, setGl] = useState(true);
@@ -206,12 +215,12 @@ export default function RangeHome() {
   }, [active]);
 
   /* ---------- add to cart: the product flies into the cart icon first ---------- */
-  const addFromHero = () => flyToCart({ img: heroImgRef.current?.querySelector("img"), onDone: () => add(r.product) });
+  const addFromHero = () => flyToCart({ img: heroImgRef.current?.querySelector("img"), onDone: () => add(keyOf(r)) });
   // in the pinned section the pack is drawn in 3D, so the photo starts from the pack's box
   const addFromInside = () =>
-    flyToCart({ src: packSrc(r.key), rect: barRef.current?.getBoundingClientRect(), onDone: () => add(r.product) });
+    flyToCart({ src: packSrc(r.key), rect: barRef.current?.getBoundingClientRect(), onDone: () => add(keyOf(r)) });
   const addFromCard = (i) => () =>
-    flyToCart({ img: cardRefs.current[i]?.querySelector("img"), onDone: () => add(range[i].product) });
+    flyToCart({ img: cardRefs.current[i]?.querySelector("img"), onDone: () => add(keyOf(range[i])) });
 
   /* ---------- carousel controls ---------- */
   const select = (i) => {
@@ -274,7 +283,7 @@ export default function RangeHome() {
           </div>
           <div className="rh-right">
           <div className="rh-buy rh-buy-hero" key={`b-${r.key}`}>
-            <span className="rh-price">{formatPrice(priceOf(r))}<small>{r.weight}</small></span>
+            <div>{priceTag(r)}{pills(r)}</div>
             <button className="rh-btn" onClick={addFromHero}>Add to cart</button>
           </div>
           <div className="rh-thumbs" role="tablist" aria-label="Products">
@@ -315,7 +324,7 @@ export default function RangeHome() {
               ))}
             </ol>
             <div className="rh-story-buy">
-              <span className="rh-price">{formatPrice(priceOf(r))}<small>{r.weight}</small></span>
+              <div>{priceTag(r)}{pills(r)}</div>
               <button className="rh-btn" onClick={addFromInside}>Add to cart</button>
             </div>
           </div>
@@ -349,8 +358,9 @@ export default function RangeHome() {
                   <h3>{x.name}</h3>
                   <span className="ur" lang="ur" dir="rtl">{x.urdu}</span>
                 </div>
+                {pills(x)}
                 <div className="rh-card-row">
-                  <span className="rh-price">{formatPrice(priceOf(x))}<small>{x.weight}</small></span>
+                  {priceTag(x)}
                   <button className="rh-card-add" onClick={addFromCard(i)} aria-label={`Add ${x.name} to cart`}>
                     <i className="ti ti-plus" aria-hidden="true" /> Add
                   </button>

@@ -15,11 +15,15 @@ const PHOTOS = [
 
 const EMPTY = {
   name: "", short: "", weight: "", category: "pure", price: "", oldPrice: "",
-  badge: "", rating: "", reviews: "", img: "", inStock: true, active: true,
+  badge: "", rating: "", reviews: "", img: "", sizes: [], inStock: true, active: true,
 };
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const toForm = (p) => ({ ...EMPTY, ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v ?? ""])) });
+const toForm = (p) => ({
+  ...EMPTY,
+  ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v ?? ""])),
+  sizes: (p.sizes || []).map((x) => ({ label: x.label || "", price: x.price ?? "", oldPrice: x.oldPrice ?? "" })),
+});
 
 function Field({ label, hint, children, full }) {
   return (
@@ -51,6 +55,14 @@ export default function ProductEdit({ params }) {
     setError("");
   };
 
+  const setSize = (i, k) => (e) => {
+    const v = e.target.value;
+    setF((s) => ({ ...s, sizes: s.sizes.map((x, j) => (j === i ? { ...x, [k]: v } : x)) }));
+    setMsg("");
+  };
+  const addSize = () => setF((s) => ({ ...s, sizes: [...s.sizes, { label: "", price: "", oldPrice: "" }] }));
+  const removeSize = (i) => setF((s) => ({ ...s, sizes: s.sizes.filter((_, j) => j !== i) }));
+
   const save = async (e) => {
     e.preventDefault();
     setBusy(true);
@@ -58,6 +70,8 @@ export default function ProductEdit({ params }) {
     try {
       const body = { ...f };
       for (const k of ["_id", "__v", "createdAt", "updatedAt", "slug", "look"]) delete body[k];
+      const bad = f.sizes.find((x) => !String(x.label).trim() || x.price === "");
+      if (bad) throw new Error("Har size ka naam aur price likhein, ya khali size hata dein.");
       if (isNew) {
         body.slug = slugify(`${f.short} ${f.weight}`) || `product-${Date.now()}`;
         const p = await api("/products", { method: "POST", body });
@@ -108,9 +122,6 @@ export default function ProductEdit({ params }) {
               <Field label="Short name" hint="Shop card par bara likha hota hai, jaise: Pure Honey">
                 <input value={f.short} onChange={set("short")} required />
               </Field>
-              <Field label="Size / weight" hint="Jaise: 1 KG, 500 g, 1 L">
-                <input value={f.weight} onChange={set("weight")} />
-              </Field>
               <Field label="Category" hint="Shop ke filter mein is group mein dikhega">
                 <select value={f.category} onChange={set("category")}>
                   {categories.filter((c) => c.id !== "all").map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
@@ -120,15 +131,27 @@ export default function ProductEdit({ params }) {
           </section>
 
           <section className="ad-card">
-            <h2>Price</h2>
-            <div className="ad-fgrid">
-              <Field label="Price (Rs.)" hint="Customer yahi qeemat dega">
-                <input type="number" min="0" value={f.price} onChange={set("price")} required />
-              </Field>
-              <Field label="Old price (Rs.)" hint={off ? `Website par ${off}% discount dikhega` : "Khali chhorein agar discount nahi"}>
-                <input type="number" min="0" value={f.oldPrice} onChange={set("oldPrice")} />
-              </Field>
+            <h2>Sizes &amp; prices</h2>
+            <p className="ad-muted ad-small">Pehla size website par pehle se chuna hota hai. Aur size (jaise 500 g) ke liye <b>Add size</b> dabayein. Customer card par size chun kar uski price dekhega.</p>
+            <div className="ad-sizes">
+              <div className="ad-size-row ad-size-head"><span>Size</span><span>Price (Rs.)</span><span>Old price (optional)</span><span /></div>
+              <div className="ad-size-row">
+                <input value={f.weight} onChange={set("weight")} placeholder="1 KG" aria-label="Main size" required />
+                <input type="number" min="0" value={f.price} onChange={set("price")} aria-label="Main price" required />
+                <input type="number" min="0" value={f.oldPrice} onChange={set("oldPrice")} aria-label="Main old price" />
+                <span className="ad-size-main">Main</span>
+              </div>
+              {f.sizes.map((x, i) => (
+                <div className="ad-size-row" key={i}>
+                  <input value={x.label} onChange={setSize(i, "label")} placeholder="500 g" aria-label="Size" />
+                  <input type="number" min="0" value={x.price} onChange={setSize(i, "price")} aria-label="Price" />
+                  <input type="number" min="0" value={x.oldPrice} onChange={setSize(i, "oldPrice")} aria-label="Old price" />
+                  <button type="button" className="ad-icon" onClick={() => removeSize(i)} aria-label="Remove size"><i className="ti ti-trash" /></button>
+                </div>
+              ))}
             </div>
+            <button type="button" className="ad-btn ad-btn-ghost" onClick={addSize} style={{ marginTop: 12 }}><i className="ti ti-plus" /> Add size</button>
+            {off > 0 && <small className="ad-hint">Main size par {off}% discount dikhega.</small>}
           </section>
 
           <section className="ad-card">
@@ -166,7 +189,7 @@ export default function ProductEdit({ params }) {
         <aside className="ad-edit-side">
           <section className="ad-card ad-preview-card">
             <div className="ad-preview-img"><img src={f.img || "/img/jar-sm.png"} alt="" /></div>
-            <b>{f.short || "Product name"} <small>{f.weight}</small></b>
+            <b>{f.short || "Product name"} <small>{[f.weight, ...f.sizes.map((x) => x.label)].filter(Boolean).join(" · ")}</small></b>
             <span className="ad-pprice">{f.price ? rs(f.price) : "Rs.–"} {off ? <s>{rs(f.oldPrice)}</s> : null}</span>
           </section>
 
