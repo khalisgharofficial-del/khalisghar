@@ -42,9 +42,11 @@ export default function Footer() {
             <Logo />
             <p>Pure honey, Himalayan pink salt, kachi ghani mustard oil and desi ghee. Made in small batches in Pakistan.</p>
             <div className="ft-social">
-              <a href="#" aria-label="Facebook"><i className="ti ti-brand-facebook" /></a>
-              <a href="#" aria-label="Instagram"><i className="ti ti-brand-instagram" /></a>
-              <a href="#" aria-label="TikTok"><i className="ti ti-brand-tiktok" /></a>
+              {[["facebook", "Facebook"], ["instagram", "Instagram"], ["tiktok", "TikTok"]].map(([k, label]) =>
+                site.social?.[k] ? (
+                  <a key={k} href={site.social[k]} aria-label={`Khalis Ghar on ${label}`} target="_blank" rel="noreferrer"><i className={`ti ti-brand-${k}`} /></a>
+                ) : null
+              )}
               <a href={wa} aria-label="WhatsApp" target="_blank" rel="noreferrer"><i className="ti ti-brand-whatsapp" /></a>
             </div>
           </div>
