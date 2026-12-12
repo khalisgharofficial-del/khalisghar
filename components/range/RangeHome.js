@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { formatPrice, range } from "@/lib/data";
@@ -355,7 +356,7 @@ export default function RangeHome() {
               </div>
               <div className="rh-card-body">
                 <div className="rh-card-name">
-                  <h3>{x.name}</h3>
+                  <h3><Link href={`/shop/${x.product}`} className="rh-card-link">{x.name}</Link></h3>
                   <span className="ur" lang="ur" dir="rtl">{x.urdu}</span>
                 </div>
                 {pills(x)}

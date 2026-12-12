@@ -5,8 +5,8 @@ import { use, useEffect, useState } from "react";
 import { api, rs } from "@/components/admin/api";
 import { categories } from "@/lib/data";
 
-// Product photos already in public/products. A new photo: put the file in that folder and add it here,
-// or paste its full link in the box.
+// Product photos already in public/products. New photos are uploaded to Cloudinary ("Upload photo"),
+// or a full link can be pasted in the box.
 const PHOTOS = [
   "/products/honey-front.webp", "/products/honey-500g.webp", "/products/salt-front.webp",
   "/products/oil-front.webp", "/products/ghee-front.webp", "/products/honey-back.webp",
@@ -15,7 +15,7 @@ const PHOTOS = [
 
 const EMPTY = {
   name: "", short: "", weight: "", category: "pure", price: "", oldPrice: "",
-  badge: "", rating: "", reviews: "", img: "", sizes: [], inStock: true, active: true,
+  badge: "", rating: "", reviews: "", img: "", description: "", sizes: [], inStock: true, active: true,
 };
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -62,6 +62,38 @@ export default function ProductEdit({ params }) {
   };
   const addSize = () => setF((s) => ({ ...s, sizes: [...s.sizes, { label: "", price: "", oldPrice: "" }] }));
   const removeSize = (i) => setF((s) => ({ ...s, sizes: s.sizes.filter((_, j) => j !== i) }));
+
+  const [uploading, setUploading] = useState(false);
+  const upload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setError("Sirf tasveer (JPG, PNG, WEBP) upload karein.");
+    if (file.size > 10 * 1024 * 1024) return setError("Tasveer 10 MB se choti honi chahiye.");
+    setUploading(true);
+    setError("");
+    setMsg("");
+    try {
+      const sig = await api("/upload-signature", { method: "POST" });
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("api_key", sig.apiKey);
+      fd.append("timestamp", sig.timestamp);
+      fd.append("folder", sig.folder);
+      fd.append("signature", sig.signature);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Upload fail ho gaya.");
+      // Auto format + quality keeps product photos light for the shop.
+      const url = data.secure_url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
+      setF((s) => ({ ...s, img: url }));
+      setMsg("Tasveer upload ho gayi. Ab Save dabayein.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -127,6 +159,9 @@ export default function ProductEdit({ params }) {
                   {categories.filter((c) => c.id !== "all").map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                 </select>
               </Field>
+              <Field label="Description" hint="Product page par dikhegi. Khali chhorein to pehle se likhi hui tafseel aayegi." full>
+                <textarea rows={5} value={f.description} onChange={set("description")} maxLength={2000} />
+              </Field>
             </div>
           </section>
 
@@ -156,7 +191,16 @@ export default function ProductEdit({ params }) {
 
           <section className="ad-card">
             <h2>Photo</h2>
-            <p className="ad-muted ad-small">Neeche se tasveer chunein.</p>
+            <p className="ad-muted ad-small">Apne computer ya mobile se nayi tasveer upload karein, ya neeche se chunein.</p>
+            <label className="ad-btn ad-btn-ghost" style={{ marginBottom: 14, cursor: uploading ? "wait" : "pointer" }}>
+              <i className={`ti ${uploading ? "ti-loader-2" : "ti-upload"}`} /> {uploading ? "Uploading…" : "Upload photo"}
+              <input type="file" accept="image/*" onChange={upload} disabled={uploading} hidden />
+            </label>
+            {f.img?.startsWith("http") && (
+              <div className="ad-photos" style={{ marginBottom: 14 }}>
+                <button type="button" className="on"><img src={f.img} alt="" /><i className="ti ti-check" aria-hidden="true" /></button>
+              </div>
+            )}
             <div className="ad-photos">
               {PHOTOS.map((src) => (
                 <button type="button" key={src} className={f.img === src ? "on" : ""} onClick={() => setF((s) => ({ ...s, img: src }))}>
@@ -207,7 +251,7 @@ export default function ProductEdit({ params }) {
           </section>
 
           <div className="ad-save">
-            <button className="ad-btn ad-btn-lg" disabled={busy}>
+            <button className="ad-btn ad-btn-lg" disabled={busy || uploading}>
               <i className="ti ti-device-floppy" /> {busy ? "Saving…" : isNew ? "Create product" : "Save changes"}
             </button>
             {msg && <p className="ad-ok"><i className="ti ti-circle-check" /> {msg}</p>}

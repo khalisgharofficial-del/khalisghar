@@ -168,6 +168,11 @@
 .rh-card-body{display:flex;flex-direction:column;flex:1}
 .rh-card-name{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .rh-card h3{font-family:var(--serif);font-weight:600;color:var(--ci);font-size:clamp(19px,1.6vw,23px);line-height:1.15;letter-spacing:-.01em;margin:0}
+/* whole card opens the product page; size buttons and Add stay clickable above it */
+.rh-card-link{color:inherit;text-decoration:none}
+.rh-card-link::after{content:"";position:absolute;inset:0;z-index:3;cursor:pointer}
+.rh-card .sz,.rh-card-add{position:relative;z-index:4}
+.rh-card-link:focus-visible{outline:2px solid var(--ca);outline-offset:3px;border-radius:4px}
 .rh-card .ur{font-family:var(--urdu);font-size:15px;line-height:1.6;color:var(--ci);opacity:.85;white-space:nowrap}
 .rh-card-row{padding-top:14px;margin-top:auto;border-top:1px solid color-mix(in srgb,var(--ci) 18%,transparent);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rh-card .rh-price{font-size:20px;font-weight:700;color:var(--ci)}

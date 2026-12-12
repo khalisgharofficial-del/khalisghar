@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { categories, formatPrice } from "@/lib/data";
 import { useCart } from "./CartContext";
@@ -37,18 +38,19 @@ export default function ProductCard({ product: p }) {
     });
   };
 
-  const off = o.oldPrice ? Math.round((1 - o.price / o.oldPrice) * 100) : 0;
+  const href = `/shop/${p.id}`;
+  const off = o.oldPrice ?Math.round((1 - o.price / o.oldPrice) * 100) : 0;
 
   return (
     <article className="pc">
-      <div className="pc-img" style={{ "--tc": TILE[p.category] }}>
+      <Link href={href} className="pc-img" style={{ "--tc": TILE[p.category] }} tabIndex={-1} aria-hidden="true">
         {p.inStock === false ? <span className="pc-badge">Out of stock</span> : p.badge && <span className="pc-badge">{p.badge}</span>}
         {off > 0 && <span className="pc-off">-{off}%</span>}
-        <img ref={imgRef} src={p.img || "/img/jar-sm.png"} alt={p.name} className={p.img ? "" : p.look} loading="lazy" />
-      </div>
+        <img ref={imgRef} src={p.img || "/img/jar-sm.png"} alt="" className={p.img ? "" : p.look} loading="lazy" />
+      </Link>
       <div className="pc-body">
         <span className="pc-cat">{catLabel[p.category]}</span>
-        <h3 title={p.name}>{p.short}<small>{o.label}</small></h3>
+        <h3 title={p.name}><Link href={href} className="pc-link">{p.short}</Link><small>{o.label}</small></h3>
         <SizePills options={opts} value={sel} onChange={setSel} />
         {p.reviews > 0 && (
           <div className="pc-rate">

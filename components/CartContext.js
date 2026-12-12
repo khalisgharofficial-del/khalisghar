@@ -46,10 +46,11 @@ export function CartProvider({ children }) {
     toastTimer.current = setTimeout(() => setToast(""), 2200);
   }, []);
 
-  const add = useCallback((id) => {
+  const add = useCallback((id, n = 1) => {
     const p = cartProduct(id, products);
+    const qty = Number.isInteger(n) && n > 0 ? n : 1;
     if (!p || !loaded) return;
-    setItems((s) => ({ ...s, [id]: Math.min(MAX_QTY, (s[id] || 0) + 1) }));
+    setItems((s) => ({ ...s, [id]: Math.min(MAX_QTY, (s[id] || 0) + qty) }));
     if (p) showToast(`${p.short} ${p.weight} added to cart`);
   }, [showToast, loaded, products]);
 
