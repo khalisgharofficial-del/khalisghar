@@ -23,7 +23,7 @@ export async function POST(request) {
 
   try {
     const products = (await Product.find({ active: true }).lean()).map(toProduct);
-    const priced = priceCart(items, products);
+    const priced = priceCart(items, products, customer.city);
     if (priced.missing.length) return err("Some items are no longer available", 409, { missing: priced.missing });
 
     const pay = { type: payment.type };

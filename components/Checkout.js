@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/data";
+import { deliveryFee, isGujranwala } from "@/lib/order.mjs";
 import { useCart } from "./CartContext";
 
 export default function Checkout() {
@@ -84,6 +85,9 @@ export default function Checkout() {
   }
 
   const online = methods && methods.length > 0;
+  const city = form.city.trim();
+  const delivery = city ? deliveryFee(city) : 0;
+  const grand = total + delivery;
 
   return (
     <form className="co" onSubmit={submit} noValidate>
@@ -131,7 +135,7 @@ export default function Checkout() {
 
         {pay === "online" && online && (
           <div className="co-online">
-            <p>Neeche diye gaye kisi account mein <b>{formatPrice(total)}</b> bhejein, phir transaction ID likhein.</p>
+            <p>Neeche diye gaye kisi account mein <b>{formatPrice(grand)}</b> bhejein, phir transaction ID likhein.</p>
             <div className="co-accts">
               {methods.map((m) => (
                 <label key={m.id} className={`co-acct${methodId === m.id ? " on" : ""}`}>
@@ -160,8 +164,11 @@ export default function Checkout() {
           ))}
         </ul>
         <div className="co-row"><span>Subtotal</span><span>{formatPrice(total)}</span></div>
-        <div className="co-row"><span>Delivery</span><span>Free</span></div>
-        <div className="co-row co-total"><span>Total</span><span>{formatPrice(total)}</span></div>
+        <div className="co-row">
+          <span>Delivery{isGujranwala(city) ? " (Gujranwala)" : ""}</span>
+          <span>{!city ? "Enter your city" : delivery ? formatPrice(delivery) : "Free"}</span>
+        </div>
+        <div className="co-row co-total"><span>Total</span><span>{formatPrice(grand)}</span></div>
         {error && <p className="cf-err" role="alert">{error}</p>}
         <button className="pg-btn pg-btn-green co-btn" disabled={busy}>
           {busy ? "Placing order…" : pay === "cod" ? "Place order (Cash on Delivery)" : "Place order"}

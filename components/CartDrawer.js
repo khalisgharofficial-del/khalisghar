@@ -59,7 +59,7 @@ export default function CartDrawer() {
             </div>
             <div className="drawer-foot">
               <div className="row"><span>Subtotal</span><span>{formatPrice(total)}</span></div>
-              <div className="row"><span>Delivery</span><span>Free</span></div>
+              <div className="row"><span>Delivery</span><span>At checkout</span></div>
               <div className="row total"><span>Total</span><span>{formatPrice(total)}</span></div>
               <a className="btn btn-green" href="/checkout" onClick={() => setOpen(false)} style={{ width: "100%", justifyContent: "center", marginBottom: 10 }}>
                 <i className="ti ti-lock" /> Checkout
