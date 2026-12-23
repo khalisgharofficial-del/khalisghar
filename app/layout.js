@@ -9,6 +9,7 @@ import Header from "@/components/Header";
 import ScrollProgress from "@/components/ScrollProgress";
 import SmoothScroll from "@/components/SmoothScroll";
 import { ProductsProvider } from "@/components/ProductsContext";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import SiteChrome from "@/components/SiteChrome";
 import { site } from "@/lib/data";
 import { getProducts } from "@/lib/server/products";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }) {
             </SiteChrome>
           </CartProvider>
         </ProductsProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
