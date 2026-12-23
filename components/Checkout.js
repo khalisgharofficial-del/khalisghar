@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/data";
-import { deliveryFee, isGujranwala } from "@/lib/order.mjs";
+import { cartKg, deliveryFee, isGujranwala, minOrderError } from "@/lib/order.mjs";
 import { useCart } from "./CartContext";
+import { useProducts } from "./ProductsContext";
 
 export default function Checkout() {
   const { lines, items, total, clear, setQty, loaded } = useCart();
+  const products = useProducts();
   const router = useRouter();
   const [form, setForm] = useState({ name: "", phone: "", city: "", address: "", note: "" });
   const [pay, setPay] = useState("cod");
@@ -16,6 +18,7 @@ export default function Checkout() {
   const [txn, setTxn] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cityFocus, setCityFocus] = useState(false); // wait until the city is fully typed
 
   useEffect(() => {
     fetch("/api/payment-methods")
@@ -37,6 +40,11 @@ export default function Checkout() {
     if (busy) return;
     if (!form.name.trim() || !form.phone.trim() || !form.city.trim() || !form.address.trim()) {
       setError("Please fill in name, phone, city and address.");
+      return;
+    }
+    const tooLight = minOrderError(form.city, cartKg(items, products));
+    if (tooLight) {
+      setError(tooLight);
       return;
     }
     if (pay === "online" && !txn.trim()) {
@@ -86,8 +94,10 @@ export default function Checkout() {
 
   const online = methods && methods.length > 0;
   const city = form.city.trim();
-  const delivery = city ? deliveryFee(city) : 0;
-  const grand = total + delivery;
+  const delivery = deliveryFee(city); // null = by distance, told on confirmation
+  const byKm = delivery === null && !cityFocus;
+  const grand = total + (delivery ?? 0);
+  const minNote = cityFocus ? "" : minOrderError(city, cartKg(items, products));
 
   return (
     <form className="co" onSubmit={submit} noValidate>
@@ -105,7 +115,8 @@ export default function Checkout() {
           </div>
           <div>
             <label htmlFor="co-city">City</label>
-            <input id="co-city" value={form.city} onChange={set("city")} autoComplete="address-level2" required />
+            <input id="co-city" value={form.city} onChange={set("city")} onFocus={() => setCityFocus(true)} onBlur={() => setCityFocus(false)} autoComplete="address-level2" aria-describedby="co-city-note" required />
+            <small id="co-city-note" className="co-hint"><b>Gujranwala:</b> order any quantity, delivery Rs.250.<br /><b>Any city outside Gujranwala:</b> minimum order 5 kg, delivery charges by distance (km).</small>
           </div>
           <div className="cf-full">
             <label htmlFor="co-address">Full address</label>
@@ -135,7 +146,7 @@ export default function Checkout() {
 
         {pay === "online" && online && (
           <div className="co-online">
-            <p>Neeche diye gaye kisi account mein <b>{formatPrice(grand)}</b> bhejein, phir transaction ID likhein.</p>
+            <p>Neeche diye gaye kisi account mein <b>{formatPrice(grand)}</b> bhejein, phir transaction ID likhein.{byKm && " Delivery charges is mein shamil nahi, woh order confirm karte waqt bataye jayenge."}</p>
             <div className="co-accts">
               {methods.map((m) => (
                 <label key={m.id} className={`co-acct${methodId === m.id ? " on" : ""}`}>
@@ -166,9 +177,11 @@ export default function Checkout() {
         <div className="co-row"><span>Subtotal</span><span>{formatPrice(total)}</span></div>
         <div className="co-row">
           <span>Delivery{isGujranwala(city) ? " (Gujranwala)" : ""}</span>
-          <span>{!city ? "Enter your city" : delivery ? formatPrice(delivery) : "Free"}</span>
+          <span>{delivery ? formatPrice(delivery) : byKm ? "By distance (km)" : "Enter your city"}</span>
         </div>
-        <div className="co-row co-total"><span>Total</span><span>{formatPrice(grand)}</span></div>
+        <div className="co-row co-total"><span>Total</span><span>{formatPrice(grand)}{byKm && <small> + delivery</small>}</span></div>
+        {byKm && <p className="co-hint">We will tell you the delivery charges when we confirm your order.</p>}
+        {minNote && !error && <p className="cf-err">{minNote}</p>}
         {error && <p className="cf-err" role="alert">{error}</p>}
         <button className="pg-btn pg-btn-green co-btn" disabled={busy}>
           {busy ? "Placing order…" : pay === "cod" ? "Place order (Cash on Delivery)" : "Place order"}

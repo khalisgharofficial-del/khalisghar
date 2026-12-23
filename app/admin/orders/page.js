@@ -85,7 +85,7 @@ export default function OrdersPage() {
                   <td><Link href={`/admin/orders/${o._id}`} className="ad-strong">{o.orderNo}</Link><small>{when(o.createdAt)}</small></td>
                   <td>{o.customer.name}<small>+{o.customer.phone}</small></td>
                   <td>{o.customer.city}</td>
-                  <td className="ad-strong">{rs(o.total)}</td>
+                  <td className="ad-strong">{rs(o.total)}{o.delivery === null && <small> + delivery</small>}</td>
                   <td>
                     {o.payment.type === "cod" ? "Cash on delivery" : o.payment.methodName}
                     {o.payment.type === "online" && (

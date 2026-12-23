@@ -67,7 +67,7 @@ export default function CartDrawer() {
               <a className="btn btn-wa" href={`https://wa.me/${site.whatsapp}?text=${orderText}`} target="_blank" rel="noreferrer">
                 <i className="ti ti-brand-whatsapp" /> Order on WhatsApp
               </a>
-              <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginTop: 10 }}>Cash on delivery all over Pakistan</p>
+              <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginTop: 10 }}><b>Gujranwala:</b> any quantity, delivery Rs.250.<br /><b>Any city outside Gujranwala:</b> minimum order 5 kg, delivery by distance (km).</p>
             </div>
           </>
         )}

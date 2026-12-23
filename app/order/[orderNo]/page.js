@@ -17,7 +17,7 @@ export default async function OrderPage({ params }) {
   try {
     await connectDB();
     // Only non-personal fields: anyone with the link sees just these.
-    order = await Order.findOne({ orderNo }, { orderNo: 1, status: 1, total: 1, "payment.type": 1 }).lean();
+    order = await Order.findOne({ orderNo }, { orderNo: 1, status: 1, total: 1, delivery: 1, "payment.type": 1 }).lean();
   } catch {}
   if (!order) notFound();
 
@@ -33,7 +33,8 @@ export default async function OrderPage({ params }) {
             <h2>Your order number is {order.orderNo}</h2>
             <p>Hum jald aap ko call ya WhatsApp kar ke order confirm karenge.</p>
             <dl>
-              <div><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
+              <div><dt>Total</dt><dd>{formatPrice(order.total)}{order.delivery === null && " + delivery"}</dd></div>
+              {order.delivery === null && <div><dt>Delivery</dt><dd>By distance (km), told on confirmation</dd></div>}
               <div><dt>Payment</dt><dd>{order.payment?.type === "online" ? "Online (we will verify your transaction)" : "Cash on Delivery"}</dd></div>
               <div><dt>Status</dt><dd>{STATUS_LABELS[order.status]}</dd></div>
             </dl>

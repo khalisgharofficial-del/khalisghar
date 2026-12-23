@@ -34,7 +34,7 @@ export default function ContactPage() {
               </div>
               <div className="ct-card">
                 <i className="ti ti-truck-delivery" aria-hidden="true" />
-                <div><b>Delivery</b><span>Cash on delivery across Pakistan</span></div>
+                <div><b>Delivery</b><span>Gujranwala: any quantity, delivery Rs.250.<br />Any city outside Gujranwala: minimum order 5 kg, delivery by distance (km).<br />Cash on delivery.</span></div>
               </div>
             </div>
             <ContactForm />

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
-import { priceCart, validateCheckout } from "@/lib/order.mjs";
+import { cartKg, minOrderError, priceCart, validateCheckout } from "@/lib/order.mjs";
 import { connectDB } from "@/lib/server/db";
 import { nextOrderNo, Order, PaymentMethod, Product, toProduct } from "@/lib/server/models";
 
@@ -25,6 +25,8 @@ export async function POST(request) {
     const products = (await Product.find({ active: true }).lean()).map(toProduct);
     const priced = priceCart(items, products, customer.city);
     if (priced.missing.length) return err("Some items are no longer available", 409, { missing: priced.missing });
+    const tooLight = minOrderError(customer.city, cartKg(items, products));
+    if (tooLight) return err(tooLight);
 
     const pay = { type: payment.type };
     if (payment.type === "online") {

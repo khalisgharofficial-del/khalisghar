@@ -313,6 +313,7 @@
 .co-sum li small{color:var(--mut);font-weight:600}
 .co-row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--mut)}
 .co-total{font-weight:800;color:var(--ink);font-size:17px}
+.co-hint{display:block;margin-top:6px;color:var(--mut);font-size:12.5px;line-height:1.4}
 .co-btn{width:100%;margin-top:16px;padding:15px 22px}
 .co-btn:disabled{opacity:.6;cursor:wait}
 .co-pay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}

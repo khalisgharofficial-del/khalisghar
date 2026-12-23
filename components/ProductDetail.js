@@ -145,7 +145,7 @@ export default function ProductDetail({ product: p, info, related }) {
 
             <ul className="pd-trust">
               <li><i className="ti ti-cash" aria-hidden="true" /><span><b>Cash on delivery</b>Pay when it reaches you</span></li>
-              <li><i className="ti ti-truck-delivery" aria-hidden="true" /><span><b>Delivery across Pakistan</b>Gujranwala: Rs.250</span></li>
+              <li><i className="ti ti-truck-delivery" aria-hidden="true" /><span><b>Delivery across Pakistan</b>Gujranwala: any quantity, delivery Rs.250.<br />Any city outside Gujranwala: minimum order 5 kg, delivery by distance (km).</span></li>
               <li><i className="ti ti-certificate" aria-hidden="true" /><span><b>Halal · ISO 9001</b>Printed on every pack</span></li>
             </ul>
           </div>

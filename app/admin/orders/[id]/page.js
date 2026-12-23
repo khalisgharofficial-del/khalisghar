@@ -73,8 +73,8 @@ export default function OrderDetail({ params }) {
               <li key={i.slug}><span>{i.name} <small>{i.weight} × {i.qty} @ {rs(i.price)}</small></span><b>{rs(i.price * i.qty)}</b></li>
             ))}
           </ul>
-          <div className="ad-sumrow"><span>Delivery</span><span>{o.delivery ? rs(o.delivery) : "Free"}</span></div>
-          <div className="ad-sumrow ad-strong"><span>Total</span><span>{rs(o.total)}</span></div>
+          <div className="ad-sumrow"><span>Delivery</span><span>{o.delivery === null ? "By distance (km), tell customer" : o.delivery ? rs(o.delivery) : "Free"}</span></div>
+          <div className="ad-sumrow ad-strong"><span>Total</span><span>{rs(o.total)}{o.delivery === null && " + delivery"}</span></div>
         </section>
 
         <section className="ad-card">
